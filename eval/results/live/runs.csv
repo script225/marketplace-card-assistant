@@ -1,0 +1,11 @@
+run,request,mode,via,model,apify_account,started,turns,seconds,scraped,real_listings,identified,matched,ranked,rejected,top_pick,llm_calls,input_tokens,output_tokens,llm_cost_usd,apify_cost_usd,total_cost_usd,outcome
+20261130_160917_charizard_base,charizard_base,live,web page,gemini-4-argon,1,2026-11-30 16:00:01,3,556.7,64,51,6,6,6,0,fb_c2c8207905,6,6854,1652,0.060456,0.4836,0.5441,ended early
+20261130_161520_blastoise_base,blastoise_base,live,web page,gemini-4-argon,1,2026-11-30 16:09:18,5,362.48,59,45,3,2,1,1,fb_c6d073db83,10,8834,1063,0.056596,0.7192,0.7758,done
+20261130_162005_mewtwo_base,mewtwo_base,live,web page,gemini-4-argon,1,2026-11-30 16:15:20,5,284.92,59,45,3,2,0,2,fb_2a71798f45,11,9058,1131,0.058852,0.7812,0.8401,done
+20261130_162254_pikachu_base,pikachu_base,live,web page,gemini-4-argon,1,2026-11-30 16:20:05,3,169.46,64,48,1,1,0,1,,6,5110,869,0.03782,0.7192,0.757,done
+20261130_162947_gengar_fossil,gengar_fossil,live,web page,gemini-4-argon,1,2026-11-30 16:22:55,5,412.48,65,53,8,8,7,1,fb_245af10b9a,8,9550,2086,0.07992,0.7688,0.8487,done
+20261130_163438_charizard_ex_151,charizard_ex_151,live,web page,gemini-4-argon,1,2026-11-30 16:29:47,4,290.92,64,54,6,4,0,4,,9,9547,1851,0.075208,0.7812,0.8564,done
+20261130_164006_pikachu_vmax,pikachu_vmax,live,web page,gemini-4-argon,2,2026-11-30 16:34:38,3,328.13,65,55,5,3,0,3,,6,6796,1535,0.057884,0.7936,0.8515,done
+20261130_164352_lugia_alt,lugia_alt,live,web page,gemini-4-argon,2,2026-11-30 16:40:06,5,226.03,65,54,8,4,3,1,fb_2fe94cd17c,10,10215,1588,0.07262,0.7936,0.8662,done
+20261130_164742_rayquaza_alt,rayquaza_alt,live,web page,gemini-4-argon,2,2026-11-30 16:43:52,6,230.5,57,47,2,1,1,0,fb_b3fbcca18b,9,8111,1125,0.054944,0.682,0.7369,done
+20261130_165454_umbreon_alt,umbreon_alt,live,web page,gemini-4-argon,2,2026-11-30 16:47:43,6,431.24,57,47,2,1,1,0,fb_bd043e061b,11,10313,1544,0.072132,0.7688,0.8409,done

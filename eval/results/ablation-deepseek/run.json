@@ -1,0 +1,21 @@
+{
+ "label": "ablation-deepseek",
+ "started": "20261130_200151",
+ "split": "test",
+ "repeats": 3,
+ "variants": [
+  "full"
+ ],
+ "model_override": "deepseek",
+ "items": 34,
+ "benchmark": "/Users/gmahlawat/Documents/Agentic-Commerce/eval/data",
+ "cache": true,
+ "cost_usd": 0.3642,
+ "finished": "20261130_201632",
+ "merged_from": [
+  "20261130_200151_abl-deepseek-full",
+  "20261130_200151_abl-deepseek-no_rag",
+  "20261130_200151_abl-deepseek-no_reflection",
+  "20261130_200151_abl-deepseek-single_agent"
+ ]
+}

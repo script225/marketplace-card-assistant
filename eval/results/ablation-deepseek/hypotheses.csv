@@ -1,0 +1,3 @@
+hypothesis,claim,variant,metric,queries,full,variant_value,variant_minus_full,difference_ci,test,p_value,only_full_better,only_variant_better,direction_ok,p_holm,supported,guard,guard_ok
+H1,four agents beat one agent with the same tools,single_agent,top1_accurate,34,0.7745,0.5588,-0.2157,-0.422--0.000,"exact McNemar, Holm-corrected",0.1153,14,6,True,0.1153,False,,
+H2,"reflection keeps scams out of the picks, raising decoy false positives by 10 points at most",no_reflection,trap_recommended,34,0.2549,0.6569,0.402,0.206-0.598,"exact McNemar, Holm-corrected",0.0013,16,2,True,0.0026,True,"scam_fpr rise (full - variant) 95% CI -1.000--0.444, at most 0.1",True

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets & local caches
+.env
+.cache/
+*.sqlite
+*.db
+
+# Raw scraped data (anonymized listings.json is tracked; raw snapshot is not)
+data/raw/*
+!data/raw/.gitkeep
+
+# macOS
+.DS_Store
+
+# Re-downloadable cache of the TCGdex set list
+data/tcgdex_sets.json
+
+# Saved chat summaries (the buyer's own requests)
+chats/

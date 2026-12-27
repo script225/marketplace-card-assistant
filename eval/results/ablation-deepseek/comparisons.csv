@@ -1,0 +1,4 @@
+variant,baseline,top1_change,top1_change_ci,queries,only_baseline_right,only_variant_right,p_value
+no_rag,full,-0.1471,-0.284--0.029,34,5,1,0.2188
+no_reflection,full,-0.2745,-0.441--0.128,34,9,1,0.0215
+single_agent,full,-0.2157,-0.422--0.000,34,14,6,0.1153

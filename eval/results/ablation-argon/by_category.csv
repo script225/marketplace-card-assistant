@@ -1,0 +1,17 @@
+variant,category,queries,top1_accurate,top3_accurate,policy_violation
+no_rag,complex,14,0.5,0.9286,0.7857
+no_rag,consultative,5,1.0,1.0,0.0
+no_rag,memory,6,0.5556,1.0,0.3333
+no_rag,simple,9,1.0,1.0,0.3333
+full,complex,14,0.7143,0.9286,0.4286
+full,consultative,5,1.0,1.0,0.0
+full,memory,6,0.5556,1.0,0.1667
+full,simple,9,1.0,1.0,0.2222
+no_reflection,complex,14,0.4286,0.9286,0.9286
+no_reflection,consultative,5,1.0,1.0,0.0
+no_reflection,memory,6,0.2222,0.8889,0.7778
+no_reflection,simple,9,0.8889,0.8889,0.5556
+single_agent,complex,14,0.8571,0.9286,0.0
+single_agent,consultative,5,1.0,1.0,0.0
+single_agent,memory,6,0.7778,1.0,0.0
+single_agent,simple,9,0.7407,0.963,0.0

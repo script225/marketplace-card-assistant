@@ -1,0 +1,21 @@
+{
+ "label": "ablation-argon",
+ "started": "20261130_200150",
+ "split": "test",
+ "repeats": 3,
+ "variants": [
+  "no_rag"
+ ],
+ "model_override": null,
+ "items": 34,
+ "benchmark": "/Users/gmahlawat/Documents/Agentic-Commerce/eval/data",
+ "cache": true,
+ "merged_from": [
+  "20261130_200150_abl-argon-no_rag",
+  "20261130_200151_abl-argon-full",
+  "20261130_200151_abl-argon-no_reflection",
+  "20261130_200151_abl-argon-single_agent",
+  "20261130_210036_abl-argon-no_rag",
+  "20261130_210036_abl-argon-no_reflection"
+ ]
+}

@@ -1,0 +1,328 @@
+# Pinned model IDs, thresholds, and persona weights (Project Plan v2)
+# Never hardcode these values in Python modules.
+
+models:
+  primary: "gemini-4-argon"            # Main agent LLM (Vertex AI): Gemini 4's efficient frontier model,
+                                       # chosen 2026-11-30 (eval/PREREG.md, amendment 1)
+  primary_free_tier: "gemini-3.5-flash-lite"   # cheaper fallback when the main model's quota runs out
+                                       # (never during an evaluation run)
+  flash: "gemini-3.8-flash"            # the main model before 2026-11-30; fast and cheap
+  small: "openai/gpt-oss-20b"          # Groq; Ablation 5
+  frontier: "gemini-4-carbon"          # Gemini 4's most capable model; Ablation 6 (single pass)
+  judge: "openai/gpt-oss-120b"         # Groq; LLM-as-judge
+  deepseek: "openrouter:deepseek/deepseek-v4.1-flash-1017:nitro"   # OpenRouter, fastest provider (:nitro); ablation study
+  offline: "rules"                     # No API calls: rule-based stand-ins, for tests and demos
+  stt: "whisper-large-v3-turbo"        # Groq STT
+  stt_fallback: "gemini-3.5-flash-lite"   # Gemini transcribes the audio when Groq fails (the plan's
+                                       # local faster-whisper has no Python 3.14 build for macOS)
+  tts: "edge-tts"                      # Primary neural TTS
+  temperature: 0.0
+
+llm:
+  active: primary          # key under `models:` the agents use. Env AGENTIC_LLM overrides it.
+  fallback: primary_free_tier   # used when the active model's quota runs out (429 after retries)
+  via: vertex              # where the Gemini models run; env AGENTIC_VIA overrides it.
+                           #   direct: AI Studio (GEMINI_API_KEY, its prepaid balance)
+                           #   vertex: Google Cloud's Vertex AI (VERTEX_API_KEY), billed to the Cloud
+                           #           billing account, so Cloud credits pay for it; same models
+                           #   openrouter: OpenRouter (one key and balance for every model)
+                           # Groq models stay on Groq either way.
+  max_retries: 3           # retries on rate limits, with exponential backoff
+  cache_dir: .cache/llm    # every response is cached on disk, so re-runs are free
+  thinking_level: low      # low | medium | high (gemini-3.8-flash rejects minimal): Gemini thinking
+                           # level / gpt-oss reasoning effort. Thinking tokens are billed as output;
+                           # measured on 3.8 Flash: low = 4.4 s and 60 output tokens per intent call,
+                           # model default = 8.7 s and 390 tokens, same answers.
+
+vertex:                    # where llm.via: vertex sends the Gemini calls (env GOOGLE_CLOUD_PROJECT and
+                           # GOOGLE_CLOUD_LOCATION override these)
+  project: endless-bank-493515-q3   # the Google Cloud project with the Agent Platform API and the credit
+  location: global         # the Gemini 4 models are only on the global endpoint
+
+openrouter:                # models named "openrouter:<model id>" (and Gemini with llm.via: openrouter)
+  provider:                # OpenRouter provider routing, sent with every request
+    require_parameters: true   # only hosts that honour every parameter, the JSON schema above all
+  pin:                     # one host per model, no switching: same weights and precision on every call
+    deepseek/deepseek-v4.1-flash-1017:nitro: {sort: throughput}   # any host, fastest first (2026-11-30, for the 2-3 h ablation)
+    google/gemini-3.8-flash: {order: [google-ai-studio], allow_fallbacks: false}
+    google/gemini-3.5-flash-lite: {order: [google-ai-studio], allow_fallbacks: false}
+    google/gemini-3.1-pro-preview: {order: [google-ai-studio], allow_fallbacks: false}
+
+pricing:
+  default_shipping_estimate: 5.00      # Used when shipping is unknown and not in-person
+  default_tax_rate: 0.0                # 0% default for in-person private sales
+
+thresholds:
+  risk_reject: 0.6                     # Hard scam gate: >= 0.6 is dropped before ranking
+  risk_warn: 0.3                       # 0.3 <= risk < 0.6 is kept with a spoken warning
+  extraction_confidence_review: 0.7    # Below 0.7 flagged for manual review
+  price_risk_high_ratio: 0.4           # < 40% of condition-adjusted market price -> r_price = 1.0
+  price_risk_med_ratio: 0.6            # 40%-60% of condition-adjusted market price -> r_price = 0.5
+  info_missing_penalty: 0.25           # Missing both card number and clear photo -> r_info = 0.25
+  red_flag_severity:                   # r_text for the worst matching red flag
+    high: 1.0
+    medium: 0.5
+  price_check_fair_max: 1.15           # asked price up to 115% of market (for its condition) is fair
+
+condition_price_multipliers:
+  NM: 1.00
+  LP: 0.85
+  MP: 0.70
+  HP: 0.50
+  DMG: 0.30
+  unknown: 0.85
+
+vintage:                     # Wizards-era cards (1999-2003): played copies sell for far less of the NM price
+  condition_multipliers:     # NM market x this. Real listings only: the synthetic benchmark keeps the
+    NM: 1.00                 # curve above for every card (benchmark.world_config). Measured 2026-11:
+    LP: 0.62                 # Base Set Charizard LP 0.52 MP 0.36 HP 0.27 DMG 0.20 (Double Holo),
+    MP: 0.45                 # Base Set 2 Charizard LP 0.68 MP 0.47 HP 0.39 DMG 0.28 (Double Holo),
+    HP: 0.34                 # Base Set Charizard on TCGplayer LP 0.72 MP 0.54 HP 0.40 (pokecyc.com).
+    DMG: 0.24                # null turns the vintage curve off.
+    unknown: 0.62
+  set_id_prefixes: [base, gym, neo, ecard]   # TCGdex ids: base1-base6, gym1-2, neo1-4, ecard1-3
+  set_ids: [basep, lc, si1]
+  set_names: [Base Set, Base Set 2, Jungle, Fossil, Team Rocket, Gym Heroes, Gym Challenge,
+              Neo Genesis, Neo Discovery, Neo Revelation, Neo Destiny, Legendary Collection,
+              Expedition, Aquapolis, Skyridge, Southern Islands, Wizards Black Star Promos]
+
+condition_utility_scores:
+  NM: 1.0
+  LP: 0.8
+  MP: 0.6
+  HP: 0.4
+  DMG: 0.2
+  unknown: 0.5
+
+scoring:                     # how each listing that passes the hard rules is scored (notebook 01)
+  method: five_part          # five_part (below) | plan (Plan v2: U = w1*P + w2*C + w3*T, `personas`)
+  weights:                   # per buyer type; each part is 0-1, score = 100 x sum(weight x part)
+    budget_parent:     {deal: 0.45, condition: 0.15, trust: 0.20, convenience: 0.15, confidence: 0.05}
+    serious_collector: {deal: 0.20, condition: 0.40, trust: 0.20, convenience: 0.05, confidence: 0.15}
+    cautious_buyer:    {deal: 0.15, condition: 0.15, trust: 0.50, convenience: 0.10, confidence: 0.10}
+  deal_best_ratio: 0.70      # total <= 70% of the market price for its condition: deal 1.0
+  deal_worst_ratio: 1.30     # >= 130%: deal 0 (at market: 0.5). Too cheap is the risk score's job
+  trust_risk_share: 0.6      # trust = 0.6 x (1 - scam risk) + 0.4 x listing signals
+  photos_good: 3             # photos for a full photo signal
+  description_good_chars: 80 # description length for a full description signal
+  stale_days: 60             # listings older than this lose some trust (likely gone or stale)
+  pickup_miles: [10, 30, 60] # pickup within these distances: convenience 1.0, 0.7, 0.4; beyond 0.2
+  convenience_shipping: 0.6  # shipped, cost known
+  convenience_unknown: 0.5   # distance or shipping unknown
+
+personas:
+  budget_parent:
+    price: 0.70
+    condition: 0.15
+    trust: 0.15
+  serious_collector:
+    price: 0.20
+    condition: 0.60
+    trust: 0.20
+  cautious_buyer:
+    price: 0.25
+    condition: 0.25
+    trust: 0.50
+
+limits:
+  max_clarify_questions: 1
+  max_search_retries: 1
+  max_humanizer_retries: 1
+  tts_timeout_seconds: 3.0
+
+data:
+  use_samples: true          # set to false once the pipeline has written data/listings.json
+  listings: data/listings.json
+  prices: data/prices.json
+  sample_listings: data/samples/sample_listings.json
+  sample_prices: data/samples/sample_prices.json
+  sample_raw: data/samples/sample_raw_listings.json
+  red_flags: data/red_flags.md
+  raw_dir: data/raw          # raw Apify output (gitignored: it has seller data)
+  review_sheet: data/listings_review.csv
+  tcgdex_sets: data/tcgdex_sets.json
+
+scrape:
+  actor: apify/facebook-marketplace-scraper
+  city: detroit              # Facebook Marketplace city slug
+  queries:                   # specific card searches: broad ones ("pokemon charizard card")
+    - charizard base set holo  # returned mostly lots, sealed boxes and graded cards (1 in 10 usable)
+    - charizard ex 151 pokemon
+    - pikachu vmax pokemon card
+    - umbreon vmax pokemon card
+    - blastoise base set pokemon
+    - venusaur base set pokemon
+    - mewtwo pokemon card
+    - gengar pokemon card
+    - lugia pokemon card
+    - rayquaza pokemon card
+  per_query: 10              # listings per search; one Apify run per search (10 x 10 = 100)
+  include_listing_details: true   # descriptions are needed for the red-flag check
+  max_charge_usd: 2.0        # hard Apify spend cap for the whole snapshot, split across the runs
+  token_envs: [APIFY_API_TOKEN, APIFY_TOKEN, APIFY_API_TOKEN2, APIFY_API_KEY2]   # Apify keys (.env names), used in
+                             # this order: a search moves to the next account when this month's
+                             # credit can't pay for it
+  apify_event_prices_usd:    # what the Marketplace actor charges per listing on Apify's Free plan
+    listing: 0.0062          # (pay per event, checked 2026-11-30): $1.24 per 100 listings
+    listing-details: 0.0062  # the description add-on (include_listing_details)
+
+ingest:
+  batch_size: 20             # listings per LLM call, keeps free-tier usage low
+  parallel_calls: 4          # identification calls at a time (100 listings: 5 calls, all at once)
+  prefilter: true            # drop graded slabs, lots, sealed product, non-English and (live)
+                             # other cards by their title before any LLM call
+  identified_cache: .cache/identified   # cards already identified are not sent again; null: off
+  llm: null                  # model for card identification (a key under `models:`, e.g.
+                             # small = Groq gpt-oss-20b); null: the agents' model
+  placeholder_max_price: 1.0 # $1 or less is a "make an offer" placeholder, like $0: dropped
+  name_mismatch_confidence: 0.5   # identified name differs from TCGdex's card at that number
+
+buyer:                       # where the buyer is, for pickup distances
+  city: Detroit, MI
+  lat: 42.3314
+  lon: -83.0458
+
+tcgdex:
+  base_url: https://api.tcgdex.net/v2/en
+  timeout_s: 15
+  price_max_age_hours: 24    # a live search fetches a card's price again when the cached one is
+                             # older (TCGplayer updates its market prices about daily). The
+                             # benchmark's prices (eval/data) are frozen and never fetched.
+  set_aliases:               # set names the LLM uses that TCGdex spells differently
+    scarlet & violet black star promos: svp
+    scarlet and violet black star promos: svp
+    sv black star promos: svp
+    sword & shield black star promos: swshp
+    sun & moon black star promos: smp
+    black & white black star promos: bwp
+
+search:
+  fuzzy_threshold: 85        # card-name match on the first search
+  relaxed_fuzzy_threshold: 75   # on the retry
+  max_candidates: 100        # all of a live search's matches get scored, not the first few
+
+merchant:
+  live: false                # true: scrape Marketplace for each confirmed request and pick the
+                             # best of those fresh listings (`--live`); uses the real snapshot data
+  live_limit: 65             # listings per live search: $0.81 on Apify's Free plan (6 per account)
+  live_max_charge_usd: 0.9   # hard Apify spend cap per live search (65 listings cost $0.81; under
+                             # the $0.97 an account has left before its 6th search)
+  live_replay: null          # a saved raw scrape (data/raw/*.json) to use instead of Apify:
+                             # the live path end to end for free (`--replay FILE`)
+  live_listings: data/live_listings.json   # anonymized live results, reused next time
+
+rag:
+  enabled: true              # Chroma retrieval over the red flags: the closest entries are offered to
+                             # the Merchant's red-flag check (reflection) next to the keyword matches
+  persist_dir: .cache/chroma
+  top_k: 3
+
+response:
+  max_alternatives: 2        # the top pick plus 2 more: the best 3
+  ai_disclosure: "Hi, I'm an AI shopping assistant."   # first reply when there's no greeting
+
+dialogue:                    # how a conversation goes (ChatSession, notebook 07)
+  greet: true                # open with the greeting and one line of small talk
+  greeting: "Hi! I'm your AI card-shopping assistant. How are you doing today?"
+  ask_request: "So what cards are we looking for today?"
+  confirm: true              # read the request back and wait for a yes before searching
+  max_confirm_rounds: 2      # a correction gets one more read-back; after that it searches
+  ask_correction: "No problem. What should I change?"
+  save_summary: true         # when a chat ends (quit, Ctrl+C), save a short summary and the chat
+  summary_dir: chats         # one Markdown file per chat; gitignored (the buyer's own requests)
+
+voice:                       # push-to-talk voice chat: notebook 09, `python -m src --voice`
+  sample_rate: 16000         # Hz, mono: what Whisper expects
+  stt_language: en
+  stt_vocabulary: [Pokémon, Charizard, Pikachu, VMAX, Mewtwo, Blastoise, Venusaur, Zapdos,
+                   Umbreon, Gengar, Lugia, Rayquaza, Base Set, "151", holo, ex, near mint,
+                   lightly played]   # spelled for Whisper; the listing pool's names are added
+  stt_prompt_chars: 600      # Whisper reads at most 224 tokens of prompt
+  stt_corrections:           # phrases Whisper still mishears with the vocabulary, fixed in every transcript
+    "new x": Mew ex          # heard in all 4 test voices on 2026-11-26
+    "mew x": Mew ex
+  tts_voice: en-US-AvaNeural # any name from `uv run edge-tts --list-voices`
+  tts_rate: "+0%"            # speaking speed, e.g. "+10%"
+  min_seconds: 0.4           # shorter recordings are ignored (Enter pressed twice by mistake)
+  silence_peak: 0.001        # quieter than this is silence: usually no microphone permission
+  clip_cache: .cache/voice   # filler clips made by Edge-TTS, so later starts are instant
+  timing_log: eval/voice_runs.jsonl   # one row per spoken turn (hypothesis H5)
+  search_lines:              # one plays when a live search starts
+    - Hold up a sec while I swim the internet for you!
+    - Give me a minute, I'm diving into Marketplace for you.
+    - Hang tight, I'm fishing through the listings for you.
+  progress_lines:            # played as the live search gets through each step
+    scraped: Okay, I've got a big pile of listings. Now sorting the real cards from the junk.
+    identified: Almost there. I'm checking every price against the market.
+  still_lines:               # if nothing has been said for `still_after_s` during a live search
+    - Still swimming. There are a lot of cards out there.
+    - Bear with me, some sellers write really long descriptions.
+    - Nearly there, just a few more listings to go.
+  still_after_s: 25
+  fillers:                   # one plays when EVALUATING starts; no prices or card names
+    - Let me double-check that price.
+    - One moment, I'm checking those listings.
+    - Give me a second to look at the sellers.
+    - Hang on, I'm comparing prices.
+    - Let me make sure these listings look safe.
+
+ui:                          # the local web page (notebook 10): python -m src --ui (add --voice to talk)
+  host: 127.0.0.1            # this computer only
+  port: 8765                 # the next free port if this one is taken
+  open_browser: true         # open a tab at startup (--no-browser to skip)
+  max_rows: 25               # listings shown per search, best first
+  card_cache: .cache/cards   # rarity, picture and TCGplayer product id per card (TCGdex), fetched once
+  market_printings: 3        # printings in the market-value line above the listings
+
+live_eval:                   # the live evaluation (notebook 08, src/eval_live.py)
+  requests: eval/live_requests.json   # the scripted requests, one run each
+  results_dir: eval/results/live      # one folder per run, and runs.csv with a line per run
+  listings_per_search: 65    # $0.81 of Apify credit each: 6 searches per $5 account, so the 10
+                             # tests' searches fit two accounts with 2 to spare; --limit overrides
+  use_cache: false           # false: no LLM or card-reading cache, so each call's time and cost is real
+  max_turns: 6               # buyer messages per run at most
+  confirm_reply: "yes"       # said to a read-back the script doesn't answer
+  labelers: [gaurav, pablo]  # one label sheet per person per run (docs/labeling.md)
+  labels_dir: data/raw/labels   # gitignored: the sheets have the listing links
+  voice_tests: eval/voice_tests.json   # the spoken tests (`--ui --live --record --voice-test`)
+  voice_audio_dir: data/raw/voice      # gitignored: each spoken turn's audio, per run
+
+evaluation:                  # the benchmark and the ablation runner (notebook 08)
+  benchmark_dir: eval/data   # pool.json, prices.json, queries.json, memory_scripts.json
+  results_dir: eval/results  # one folder per run: results.csv, replies.jsonl, report.md, ...
+  judge_model: judge         # key under `models:`; gpt-oss-120b, another family than Gemini
+  variants:                  # each changes one thing against `full`; keys of src/evaluation.py's Variant
+    full:            {description: "the four-agent system as built"}
+    single_agent:    {agents: single, description: "one LLM call that sees every listing with the same tool outputs"}
+    frontier_single: {agents: single, model: frontier, plan_ablation: 6, description: "the single pass on the frontier model (paid)"}
+    small_model:     {model: small, plan_ablation: 5, description: "the four agents on the small Groq model"}
+    no_reflection:   {reflect: false, plan_ablation: 3, description: "no price or scam checks before ranking"}
+    no_rag:          {rag: false, description: "the red-flag check sees keyword matches only, no retrieval"}
+    no_clarify:      {clarify: false, description: "never asks a clarifying question"}
+    no_number_check: {number_check: false, description: "the reply's amounts and names aren't checked"}
+    template_reply:  {reply: template, description: "fixed-wording replies, no LLM for the reply"}
+    no_memory:       {memory: false, description: "nothing carried between turns of a conversation"}
+    plan_scoring:    {scoring: plan, description: "Plan v2's 3-part utility instead of the 5-part score"}
+  prices_per_million:        # USD per 1M tokens [input, output], checked 2026-11-26; unknown models count as $0
+    gemini-3.8-flash: [0.75, 3.75]        # introductory until 2026-12-31; $1.50 / $7.50 from 2027-01-01
+    gemini-3.5-flash-lite: [0.30, 2.50]   # the quota fallback (no free tier on Vertex AI)
+    gemini-3.1-pro-preview: [2.00, 12.00] # up to 200k tokens of context
+    gemini-4-argon: [4.00, 20.00]         # from 2026-12-01 ($2.00 / $10.00 introductory until then)
+    gemini-4-carbon: [4.00, 20.00]        # same as Argon per Google's Gemini 4 launch; Vertex AI's
+                                          # pricing page doesn't list it yet: check Billing reports
+    # The Gemini prices are the same on AI Studio and on Vertex AI's global endpoint (checked
+    # 2026-11-30). Vertex AI needs no top-up: it bills the Cloud account, credits first.
+    openai/gpt-oss-20b: [0.075, 0.30]     # Groq
+    openai/gpt-oss-120b: [0.15, 0.60]     # Groq (the judge)
+    # OpenRouter, checked 2026-11-29 on the pinned hosts. A run records the cost OpenRouter reports
+    # per call instead; buying credit adds 5.5% (at least $0.80) on top.
+    "openrouter:google/gemini-3.8-flash": [0.75, 3.75]
+    "openrouter:google/gemini-3.5-flash-lite": [0.30, 2.50]
+    "openrouter:google/gemini-3.1-pro-preview": [2.00, 12.00]
+    "openrouter:deepseek/deepseek-v4.1-flash-1017:nitro": [0.15, 0.60]   # list price; other hosts may charge a little more
+  stt_price_per_hour: 0.04   # Groq whisper-large-v3-turbo, per hour of audio
+  voices:                    # Edge-TTS voices that speak the requests in the speech-to-text test
+    - en-US-AvaNeural        # the voice chat's own voice
+    - en-US-GuyNeural
+    - en-GB-RyanNeural
+    - en-IN-NeerjaNeural

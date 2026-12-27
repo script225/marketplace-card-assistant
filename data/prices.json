@@ -1,0 +1,506 @@
+{
+ "base1-15": {
+  "name": "Venusaur",
+  "set_name": "Base Set",
+  "variants": {
+   "holofoil": 133.88
+  },
+  "currency": "USD",
+  "updated": "2026-11-24T22:16:19.511Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "base1-2": {
+  "name": "Blastoise",
+  "set_name": "Base Set",
+  "variants": {
+   "holofoil": 236.05
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.393Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:36:42Z"
+ },
+ "base1-4": {
+  "name": "Charizard",
+  "set_name": "Base Set",
+  "variants": {
+   "holofoil": 999.65
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.393Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:35:13Z"
+ },
+ "base4-4": {
+  "name": "Charizard",
+  "set_name": "Base Set 2",
+  "variants": {
+   "holofoil": 511.58
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.648Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:35:14Z"
+ },
+ "gym2-14": {
+  "name": "Rocket's Mewtwo",
+  "set_name": "Gym Challenge",
+  "variants": {
+   "1st-edition-holofoil": 433.35,
+   "unlimited-holofoil": 294.67
+  },
+  "currency": "USD",
+  "updated": "2026-11-24T22:16:20.091Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "neo2-13": {
+  "name": "Umbreon",
+  "set_name": "Neo Discovery",
+  "variants": {
+   "unlimited-holofoil": 817.16,
+   "1st-edition-holofoil": 399.99
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:33.187Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:51:21Z"
+ },
+ "sv03.5-198": {
+  "name": "Venusaur ex",
+  "set_name": "151",
+  "variants": {
+   "holofoil": 86.15
+  },
+  "currency": "USD",
+  "updated": "2026-11-24T22:16:32.866Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "sv03.5-199": {
+  "name": "Charizard ex",
+  "set_name": "151",
+  "variants": {
+   "holofoil": 286.23
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:46.360Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:35:14Z"
+ },
+ "swsh7-214": {
+  "name": "Umbreon VMAX",
+  "set_name": "Evolving Skies",
+  "variants": {
+   "holofoil": 78.43
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.226Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:51:22Z"
+ },
+ "swsh7-215": {
+  "name": "Umbreon VMAX",
+  "set_name": "Evolving Skies",
+  "variants": {
+   "holofoil": 2088.87
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.226Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:51:22Z"
+ },
+ "swsh7-95": {
+  "name": "Umbreon VMAX",
+  "set_name": "Evolving Skies",
+  "variants": {
+   "holofoil": 26.56
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.226Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:51:22Z"
+ },
+ "xy4-56": {
+  "name": "Purrloin",
+  "set_name": "Phantom Forces",
+  "variants": {
+   "normal": 0.21,
+   "reverse-holofoil": 0.7
+  },
+  "currency": "USD",
+  "updated": "2026-11-24T22:16:27.534Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "30th-155": {
+  "name": "Jirachi ex",
+  "set_name": "30th Celebration",
+  "variants": {
+   "holofoil": 27.97
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:36.318Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "base1-3": {
+  "name": "Chansey",
+  "set_name": "Base Set",
+  "variants": {
+   "holofoil": 48.21
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.393Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:36:42Z"
+ },
+ "me02.5-269": {
+  "name": "Mega Gengar ex",
+  "set_name": "Ascended Heroes",
+  "variants": {
+   "holofoil": 29.41
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:35.959Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "svp-85": {
+  "name": "Pikachu with Grey Felt Hat",
+  "set_name": "SVP Black Star Promos",
+  "variants": {
+   "normal": 923.05
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:34.190Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "xyp-121": {
+  "name": "Charizard EX",
+  "set_name": "XY Black Star Promos",
+  "variants": {
+   "holofoil": 200.56
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:28.011Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "sv10-231": {
+  "name": "Team Rocket's Mewtwo ex",
+  "set_name": "Destined Rivals",
+  "variants": {
+   "holofoil": 276.14
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:35.408Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "me02-56": {
+  "name": "Mega Gengar ex",
+  "set_name": "Phantasmal Flames",
+  "variants": {
+   "holofoil": 1.59
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:47.832Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:25:10Z"
+ },
+ "gym1-14": {
+  "name": "Sabrina's Gengar",
+  "set_name": "Gym Heroes",
+  "variants": {
+   "1st-edition-holofoil": 1083,
+   "unlimited-holofoil": 592.99
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:20.715Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "sv08-231": {
+  "name": "Drasna",
+  "set_name": "Surging Sparks",
+  "variants": {
+   "holofoil": 0.83
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:35.131Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "svp-085": {
+  "name": "Pikachu with Grey Felt Hat",
+  "set_name": "SVP Black Star Promos",
+  "variants": {
+   "normal": 923.05
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:34.190Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "xy1-121": {
+  "name": "Muscle Band",
+  "set_name": "XY",
+  "variants": {
+   "normal": 5.1,
+   "reverse-holofoil": 4.92
+  },
+  "currency": "USD",
+  "updated": "2026-11-25T22:16:28.289Z",
+  "source": "tcgdex/tcgplayer"
+ },
+ "xyp-XY121": {
+  "name": "Charizard EX",
+  "set_name": "XY Black Star Promos",
+  "variants": {
+   "holofoil": 198.16
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:39.667Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:35:14Z"
+ },
+ "base1-10": {
+  "name": "Mewtwo",
+  "set_name": "Base Set",
+  "variants": {
+   "holofoil": 82.7
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.393Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:39:47Z"
+ },
+ "base1-58": {
+  "name": "Pikachu",
+  "set_name": "Base Set",
+  "variants": {
+   "normal": 6.2
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.393Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:44:19Z"
+ },
+ "base3-5": {
+  "name": "Gengar",
+  "set_name": "Fossil",
+  "variants": {
+   "1st-edition-holofoil": 725,
+   "unlimited-holofoil": 218.83
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.565Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:44:45Z"
+ },
+ "base3-20": {
+  "name": "Gengar",
+  "set_name": "Fossil",
+  "variants": {
+   "1st-edition": 119.53,
+   "unlimited": 56.36
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:32.565Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:44:45Z"
+ },
+ "sv03.5-006": {
+  "name": "Charizard ex",
+  "set_name": "151",
+  "variants": {
+   "holofoil": 7.5
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:46.360Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:47:39Z"
+ },
+ "sv03.5-183": {
+  "name": "Charizard ex",
+  "set_name": "151",
+  "variants": {
+   "holofoil": 29.29
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:46.360Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:47:39Z"
+ },
+ "swsh4-44": {
+  "name": "Pikachu VMAX",
+  "set_name": "Vivid Voltage",
+  "variants": {
+   "holofoil": 11.4
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:44.883Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:48:32Z"
+ },
+ "swsh4-188": {
+  "name": "Pikachu VMAX",
+  "set_name": "Vivid Voltage",
+  "variants": {
+   "holofoil": 154.44
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:44.883Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:48:32Z"
+ },
+ "swsh12-138": {
+  "name": "Lugia V",
+  "set_name": "Silver Tempest",
+  "variants": {
+   "holofoil": 13.28
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.830Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:49:33Z"
+ },
+ "swsh12-185": {
+  "name": "Lugia V",
+  "set_name": "Silver Tempest",
+  "variants": {
+   "holofoil": 17.33
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.830Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:49:33Z"
+ },
+ "swsh12-186": {
+  "name": "Lugia V",
+  "set_name": "Silver Tempest",
+  "variants": {
+   "holofoil": 411
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.830Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:49:33Z"
+ },
+ "swsh7-111": {
+  "name": "Rayquaza VMAX",
+  "set_name": "Evolving Skies",
+  "variants": {
+   "holofoil": 13.14
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.226Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:50:22Z"
+ },
+ "swsh7-217": {
+  "name": "Rayquaza VMAX",
+  "set_name": "Evolving Skies",
+  "variants": {
+   "holofoil": 94.74
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.226Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:50:22Z"
+ },
+ "swsh7-218": {
+  "name": "Rayquaza VMAX",
+  "set_name": "Evolving Skies",
+  "variants": {
+   "holofoil": 1053.62
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.226Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T20:50:22Z"
+ },
+ "sv03-228": {
+  "name": "Charizard ex",
+  "set_name": "Obsidian Flames",
+  "variants": {
+   "holofoil": 32.5
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:46.277Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:07:28Z"
+ },
+ "swsh3-20": {
+  "name": "Charizard VMAX",
+  "set_name": "Darkness Ablaze",
+  "variants": {
+   "holofoil": 34.67
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:44.716Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:07:29Z"
+ },
+ "xy12-101": {
+  "name": "M Charizard EX",
+  "set_name": "Evolutions",
+  "variants": {
+   "holofoil": 109.23
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:42.566Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:07:29Z"
+ },
+ "sv03.5-200": {
+  "name": "Blastoise ex",
+  "set_name": "151",
+  "variants": {
+   "holofoil": 105
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:46.360Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:14:16Z"
+ },
+ "xy8-159": {
+  "name": "M Mewtwo EX",
+  "set_name": "BREAKthrough",
+  "variants": {
+   "holofoil": 135.26
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:41.102Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:17:30Z"
+ },
+ "ecard2-149": {
+  "name": "Lugia",
+  "set_name": "Aquapolis",
+  "variants": {
+   "holofoil": 500
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:33.784Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:41:59Z"
+ },
+ "hgss1-114": {
+  "name": "Lugia LEGEND",
+  "set_name": "HeartGold SoulSilver",
+  "variants": {
+   "holofoil": 326.88
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:37.729Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:41:59Z"
+ },
+ "swsh7-189": {
+  "name": "Umbreon V",
+  "set_name": "Evolving Skies",
+  "variants": {
+   "holofoil": 370.92
+  },
+  "currency": "USD",
+  "updated": "2026-11-30T16:33:45.226Z",
+  "source": "tcgdex/tcgplayer",
+  "fetched": "2026-11-30T21:52:14Z"
+ },
+ "_meta": {
+  "source": "TCGdex (TCGplayer market prices)",
+  "fetched": "2026-11-30"
+ }
+}
