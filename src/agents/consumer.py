@@ -208,16 +208,27 @@ def make_ranking_node(
         risk_warn = float(cfg["thresholds"]["risk_warn"])
 
         # 1. Compute deterministic landed cost for every evaluated listing
-        with_costs: list[EvaluatedListing] = []
-        for item in evaluated:
-            lc = compute_landed_cost(
-                price=item.listing.price,
-                shipping=item.listing.shipping,
-                delivery_type=item.listing.delivery_type,
-                default_shipping_estimate=default_ship,
-                tax_rate=tax_rate,
-            )
-            with_costs.append(item.model_copy(update={"landed_cost": lc}))
+        import os
+
+        if os.getenv("MCP_URL"):  # the cloud app: one batch call to the MCP server
+            from cloud.tools_client import landed_costs
+
+            costs = landed_costs([item.listing for item in evaluated])
+        else:
+            costs = [
+                compute_landed_cost(
+                    price=item.listing.price,
+                    shipping=item.listing.shipping,
+                    delivery_type=item.listing.delivery_type,
+                    default_shipping_estimate=default_ship,
+                    tax_rate=tax_rate,
+                )
+                for item in evaluated
+            ]
+        with_costs: list[EvaluatedListing] = [
+            item.model_copy(update={"landed_cost": lc})
+            for item, lc in zip(evaluated, costs, strict=True)
+        ]
 
         # 2. Enforce Platform policy rules (budget cap, risk ceiling, reflection gate)
         policy_res = evaluate_policy(

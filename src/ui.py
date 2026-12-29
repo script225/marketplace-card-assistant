@@ -760,19 +760,56 @@ class BrowserChat:
                 self._lock.release()
 
 
-def make_handler(board: LiveBoard, chat: BrowserChat | None):
+def cookie_id(header: str | None) -> str | None:
+    """The visitor's session id from a Cookie header (`sid=...`), or None."""
+    from http.cookies import CookieError, SimpleCookie
+
+    try:
+        c = SimpleCookie(header or "").get("sid")
+    except CookieError:
+        return None
+    return c.value if c else None
+
+
+def make_handler(board: LiveBoard | None, chat: BrowserChat | None, sessions: Any = None):
     """The web server's request handler: the page, the event stream, the chat (typed or
-    spoken) and the voice. Without a chat (the terminal voice chat's page) it only shows."""
+    spoken) and the voice. Without a chat (the terminal voice chat's page) it only shows.
+
+    With `sessions` (the cloud app, `cloud/app.py`) each visitor gets their own board and
+    chat, found by a `sid` cookie that the page request sets; `board` and `chat` are then
+    unused. `sessions.get(sid)` returns (board, chat) or None, `sessions.create(sid)` a new
+    session's id or None when the demo is full."""
 
     class Handler(BaseHTTPRequestHandler):
+        new_sid: str | None = None
+
         def log_message(self, *args):  # keep the terminal for the chat
             pass
+
+        def _find(self, create: bool = False) -> bool:
+            """This visitor's board and chat into self.board / self.chat. False when there are
+            none: the session ended (or, with `create`, the demo is full)."""
+            if sessions is None:
+                self.board, self.chat = board, chat
+                return True
+            sid = cookie_id(self.headers.get("Cookie"))
+            found = sessions.get(sid)
+            if found is None and create:
+                self.new_sid = sessions.create(sid)  # a returning visitor keeps their id
+                found = sessions.get(self.new_sid) if self.new_sid else None
+            if found is None:
+                return False
+            self.board, self.chat = found
+            return True
 
         def _send(self, code: int, body: bytes, kind: str = "application/json") -> None:
             self.send_response(code)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            if self.new_sid:
+                self.send_header("Set-Cookie", f"sid={self.new_sid}; Path=/; Max-Age=2592000; "
+                                 "HttpOnly; Secure; SameSite=Lax")  # fmt: skip
             self.end_headers()
             self.wfile.write(body)
 
@@ -782,25 +819,31 @@ def make_handler(board: LiveBoard, chat: BrowserChat | None):
         def do_GET(self):
             url = urlsplit(self.path)
             path = url.path
+            if path == "/healthz":
+                return self._json(200, {"ok": True})
             if path in ("/", "/index.html"):
-                self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
-            elif path == "/api/events":
+                if not self._find(create=True):
+                    return self._json(503, {"error": "the demo is full, try again soon"})
+                return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
+            if path not in ("/api/events", "/api/state", "/api/speech"):
+                return self._json(404, {"error": "not found"})
+            if not self._find():
+                return self._json(401, {"error": "session ended: reload the page"})
+            if path == "/api/events":
                 self._stream()
             elif path == "/api/state":
-                self._json(200, {"events": board.since(0), "busy": board.busy})
-            elif path == "/api/speech":
-                self._speech(parse_qs(url.query))
+                self._json(200, {"events": self.board.since(0), "busy": self.board.busy})
             else:
-                self._json(404, {"error": "not found"})
+                self._speech(parse_qs(url.query))
 
         def _speech(self, query: dict[str, list[str]]) -> None:
             """MP3 of one line, in the voice chat's voice; 503 if Edge-TTS fails (the page
             then uses the browser's own voice)."""
             text = (query.get("text") or [""])[0].strip()[:600]
-            if chat is None or chat.voice is None or not text:
+            if self.chat is None or self.chat.voice is None or not text:
                 return self._json(404, {"error": "no voice here"})
             try:
-                audio = chat.voice.mp3(text, fixed=(query.get("fixed") or [""])[0] == "1")
+                audio = self.chat.voice.mp3(text, fixed=(query.get("fixed") or [""])[0] == "1")
             except Exception as e:  # noqa: BLE001 - error, 403 or timeout from Edge-TTS
                 return self._json(503, {"error": f"{type(e).__name__}: {e}"})
             self._send(200, audio, "audio/mpeg")
@@ -809,6 +852,9 @@ def make_handler(board: LiveBoard, chat: BrowserChat | None):
             path = urlsplit(self.path).path
             if path not in ("/api/send", "/api/voice", "/api/timing", "/api/script", "/api/new"):
                 return self._json(404, {"error": "not found"})
+            if not self._find():
+                return self._json(401, {"error": "session ended: reload the page"})
+            chat = self.chat
             if chat is None:
                 return self._json(409, {"error": "voice mode: talk in the terminal"})
             size = int(self.headers.get("Content-Length") or 0)
@@ -840,6 +886,7 @@ def make_handler(board: LiveBoard, chat: BrowserChat | None):
         def _stream(self) -> None:
             """Server-sent events: everything since the last event the page has (the
             browser sends Last-Event-ID when it reconnects), then each new one."""
+            board = self.board
             n = int(self.headers.get("Last-Event-ID", -1)) + 1
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
