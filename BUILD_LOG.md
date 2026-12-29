@@ -33,6 +33,7 @@ Pablo built the shared contracts (config, schemas, state, memory), the determini
 - Live search on a replayed scrape: 100 listings per request, best of the fresh ones, progress lines.
 - The 5-part listing score with spoken reasons, and the best 3 in the reply.
 - The local web page (`--ui`): the chat, each graph step and live-search step as it happens, the search funnel and the ranked listings, typed or spoken into the page's microphone (replies read aloud), or following the voice chat.
+- The cloud demo, locally: one chat per visitor, the demo limits, and the tools over MCP with the same scores as the direct calls (`docs/deployment.md`). The container is written but not built yet, and nothing is deployed.
 - The evaluation set-up (notebook 08): the benchmark (100 listings, 50 queries, 5 memory scripts, answer key), the runner with 11 variants, the metrics, the judge, the statistics, the cost estimate and cap, and the pipeline and voice evaluations, all dry-run offline.
 
 **Run for real (free-tier keys):**
@@ -280,6 +281,8 @@ Agentic-Commerce/
 ├── .python-version                  # 3.14, read by uv
 ├── .env.example                     # names of the API keys
 ├── .gitignore                       # what git never commits
+├── Dockerfile                       # one image for both Cloud Run services
+├── .dockerignore                    # what never goes into the image
 ├── .pre-commit-config.yaml          # optional git hooks
 ├── .github/workflows/ci.yml         # GitHub Actions: ruff + pytest on every PR
 ├── .vscode/
@@ -314,6 +317,13 @@ Agentic-Commerce/
 │   └── tools/
 │       ├── __init__.py              # hand-written: re-exports Pablo's tools
 │       └── landed_cost.py  utility.py  policy.py  prices.py  risk.py
+├── cloud/                           # hand-written: the hosted demo (Cloud Run)
+│   ├── __init__.py                  # package marker
+│   ├── app.py                       # the public web app: one chat per visitor, demo limits
+│   ├── sessions.py                  # per-visitor boards and chats, idle expiry, visitor cap
+│   ├── memory_firestore.py          # buyer memory in Firestore (same methods as SQLite)
+│   ├── mcp_server.py                # the pricing and scam tools as an MCP server
+│   └── tools_client.py              # the agents' side of those tools when MCP_URL is set
 ├── data/
 │   ├── red_flags.md                 # scam red-flag knowledge base
 │   ├── raw/.gitkeep                 # keeps data/raw/ in git; scrapes saved there are not committed
@@ -323,12 +333,13 @@ Agentic-Commerce/
 │       ├── sample_raw_listings.json # 28 Apify-shaped raw items for the pipeline dry run
 │       └── sample_queries.json      # 10 test requests with expected answers
 ├── docs/decisions.md                # one line per decision, with the reason
+├── docs/deployment.md               # how the cloud demo is put together and deployed
 ├── eval/
 │   ├── schema.py                    # columns of results.csv for the evaluation runs
 │   └── data/                        # the benchmark (frozen) and the sample labels
 │       ├── pool.json  prices.json  queries.json  memory_scripts.json
 │       └── sample_raw_labels.csv    # hand labels for the 28 sample raw listings
-└── tests/                           # 19 test files + conftest.py, all offline (157 tests)
+└── tests/                           # 24 test files + conftest.py, all offline (219 tests)
 ```
 
 ## What each file does
@@ -376,11 +387,11 @@ These are what the graph, the tests and the other notebooks import. All but four
 | `src/eval_spoken.py` | The spoken tests: `load_tests()`, `Script` (which test and line is next, and whether a turn is the line or the person's own words), `spoken_words()` and `heard_wer()` (the word error rate, spoken numbers as digits), `understood()` and `check()` (what the system understood against what a line expects), `write_voice()` (turns.csv, voice.json, the audio and the turn sheet), `voice_summary()`, `score_voice()` and `voice_markdown()`. | notebook 08 |
 | `src/eval_voice.py` | The voice evaluation: `wer()`, `entity_recall()`, `run_stt()` (Edge-TTS voices → Whisper, with and without the vocabulary; voice-to-voice picks), `timing_summary()` (H5), `tts_latency()`, `main()` (`python -m src.eval_voice`). | notebook 08 |
 | `src/voice.py` | `PushToTalk` (recording), `Transcriber` (Groq Whisper, Gemini fallback), `Voice` (Edge-TTS with a 3-second silence limit, local voice fallback, clip cache; `mp3()` gives the raw audio, which the web page uses), `Speaker` (playback, `busy`), `speakable()`, `sentences()`, `VoiceChat` (the greeting; one spoken turn: live-search lines, still-working thread, filler, reply, timing row), `main()` (`python -m src --voice`, `--ui` for the web page) and `synthesize_requests()` (test recordings). | notebook 09 |
-| `src/ui.py` | The web page's Python side: `LiveBoard`, `listing_row()` and `results()` (what the page shows per listing and per search), `funnel()`, `CardDetails` (rarity, picture and TCGplayer product id from TCGdex, cached), `serve()` (the local web server: the page, events, typed messages, recordings, speech), `PageVoice` and `Narrator` (the microphone and reading aloud), `BrowserChat` (typed and spoken turns; `new_chat()` for the New chat button; with `--record` each chat is a run, with `--voice-test` each is a spoken test), `open_page()` and `main()` (`python -m src --ui`). | notebook 10 |
+| `src/ui.py` | The web page's Python side: `LiveBoard`, `listing_row()` and `results()` (what the page shows per listing and per search), `funnel()`, `CardDetails` (rarity, picture and TCGplayer product id from TCGdex, cached), `make_handler()` (the web server's routes, `/healthz` included; one board and chat for the local page, or one per visitor through `cloud.sessions`), `serve()` (the local web server: the page, events, typed messages, recordings, speech), `PageVoice` and `Narrator` (the microphone and reading aloud), `BrowserChat` (typed and spoken turns; `new_chat()` for the New chat button; with `--record` each chat is a run, with `--voice-test` each is a spoken test), `open_page()` and `main()` (`python -m src --ui`). | notebook 10 |
 | `src/web/index.html` | The web page itself: plain HTML, CSS and JavaScript, no build step. Listens to `/api/events`, sends typed messages to `/api/send` and recordings from its microphone button to `/api/voice`, and reads spoken turns aloud with `/api/speech`. The New chat button (`/api/new`) ends the chat and clears the page. In a spoken test it shows the cue card (the next line, `/api/script` for its buttons) and sends each spoken turn's timings to `/api/timing`. | yes (hand-written) |
 | `src/agents/__init__.py` | Package marker for the agents. | rarely |
-| `src/agents/consumer.py` | INTENT, RANKING and DONE nodes; `apply_memory()` fills only what the buyer didn't say; `follow_on()` makes a message after a search that names no card a change of that search. | notebook 03 |
-| `src/agents/merchant.py` | SEARCHING and EVALUATING nodes; search filters, the printing list used by CLARIFY, red-flag retrieval with Chroma, flag explanations, price check, live search (`live_refresh`, `progress`; the summary keeps each fresh listing's link in memory for the web page). | notebook 04 |
+| `src/agents/consumer.py` | INTENT, RANKING and DONE nodes (with `MCP_URL` set, RANKING gets the landed costs from the MCP server in one call); `apply_memory()` fills only what the buyer didn't say; `follow_on()` makes a message after a search that names no card a change of that search. | notebook 03 |
+| `src/agents/merchant.py` | SEARCHING and EVALUATING nodes; search filters, the printing list used by CLARIFY, red-flag retrieval with Chroma, flag explanations, price check, live search (`live_refresh`, `progress`; the summary keeps each fresh listing's link in memory for the web page). With `MCP_URL` set, risk scores and red-flag retrieval come from the MCP server, in batches. | notebook 04 |
 | `src/agents/humanizer.py` | RESPONDING node; reply facts (with each pick's reasons; the sample-data note once per conversation), the casual reply prompt, the number check, the template reply. | notebook 05 |
 | `src/agents/platform.py` | CLARIFY and CONFIRM nodes, the rule for when to ask, the read-back wording (`describe_request`), reading the answer (`read_confirmation`), small talk, and the routers. | notebook 06 |
 | `src/tools/__init__.py` | Re-exports Pablo's tools so `from src.tools import compute_landed_cost` works. | rarely |
@@ -389,6 +400,19 @@ These are what the graph, the tests and the other notebooks import. All but four
 | `src/tools/policy.py` | The hard rules: over-budget and risky listings rejected, the closest rejected one kept for "nothing fits" replies, and guards that stop ranking before reflection or speech before the number check. | notebook 01 |
 | `src/tools/prices.py` | Market price for a listing's exact printing and variant, adjusted for condition; finds a card's price entry for price checks. | notebook 01 |
 | `src/tools/risk.py` | Reads `data/red_flags.md`, matches red-flag phrases (ignores "not a proxy"), and computes the risk score and reject/warn/ok decision. | notebook 01 |
+
+### Cloud demo (`cloud/`, hand-written)
+
+Runs the same agents as a hosted demo. Nothing here changes what the notebooks do: without the environment variables in `docs/deployment.md` the agents call `src/tools` directly and everything stays offline.
+
+| File | Purpose | Edit? |
+|---|---|---|
+| `cloud/__init__.py` | Package marker. | rarely |
+| `cloud/app.py` | The public web app (`python -m cloud.app`): a `ChatSession` and `LiveBoard` per visitor, the demo limits (20 messages, 500 characters, 30-second recordings, 40 open chats; the first and last set by `DEMO_MAX_TURNS` and `DEMO_MAX_VISITORS`), no live scraping and no saved chats. `DEMO_OFFLINE=1` uses the rule-based stand-ins, `FIRESTORE=1` keeps buyer memory in Firestore. | yes |
+| `cloud/sessions.py` | `Sessions`: the visitors' boards and chats by cookie id, closed after 30 idle minutes, capped at the visitor limit. | yes |
+| `cloud/memory_firestore.py` | `FirestoreMemory`: the five `BuyerMemory` methods on Firestore, with `expires_at` on every document for a 30-day TTL policy. | yes |
+| `cloud/mcp_server.py` | The MCP server (`python -m cloud.mcp_server`, streamable HTTP at `/mcp`): `market_price`, `landed_costs`, `assess_listings` (a batch, with the flags reflection confirmed) and `search_red_flags` (Chroma). Wraps `src/tools` and `RedFlagIndex`, so the scores are the same. | yes |
+| `cloud/tools_client.py` | The agents' side: `assess_all`, `landed_costs`, `RemoteIndex` and `call_tool`, plain functions over MCP. Signs each call with a Google identity token unless the server is on localhost. | yes |
 
 ### Data
 
@@ -438,6 +462,8 @@ These are what the graph, the tests and the other notebooks import. All but four
 | `tests/test_llm.py` | Model routing (direct, Vertex AI, OpenRouter), the quota fallback, out of credit, who answered, every call reaching `on_call` (cached ones too), and that every schema sent to Gemini is one Gemini accepts. |
 | `tests/test_notebooks.py` | Every module matches its notebook, and every notebook runs top to bottom. |
 | `tests/test_build_log.py` | Every file is listed in this log. |
+| `tests/test_cloud_sessions.py` | The hosted demo: two visitors each see only their own chat, unknown sessions, a full demo and `/healthz`, a returning visitor keeps their id, the demo limits survive New chat, idle chats close, Firestore memory behaves like SQLite (fake client). |
+| `tests/test_cloud_mcp.py` | The MCP server, run in the test on a free local port: the same risk scores (with and without confirmed flags), landed costs and red flags as the direct calls for every sample listing, the same evaluated and ranked listings through the agents, and no MCP call when `MCP_URL` is unset. |
 
 ### Configuration and tooling
 
@@ -448,6 +474,8 @@ These are what the graph, the tests and the other notebooks import. All but four
 | `uv.lock` | The exact version of every package, so both laptops and CI install the same thing. | tool (uv) |
 | `.python-version` | Tells uv which Python to use: 3.14. | rarely |
 | `.env.example` | The names of the keys (`VERTEX_API_KEY` for Gemini on Vertex AI, `GROQ_API_KEY`, `APIFY_API_TOKEN`; optional `GEMINI_API_KEY` for AI Studio and `OPENROUTER_API_KEY`); copy it to `.env` and fill them in. | rarely |
+| `Dockerfile` | One image for both Cloud Run services: Python 3.14 slim, the locked packages from `uv.lock` (no dev tools), the code, a non-root user, and the red-flag index built at build time (the build fails if Chroma retrieval doesn't work). Starts the web app; the MCP service overrides the command. Not built locally yet. | rarely |
+| `.dockerignore` | What never goes into the image: `.git`, `.env`, `.venv`, caches, SQLite files, raw scrapes, saved chats, evaluation results. | rarely |
 | `.gitignore` | What git never commits: `.env`, `.venv`, caches, SQLite files, raw scrapes, `.DS_Store`, the TCGdex set cache. | rarely |
 | `.pre-commit-config.yaml` | Pablo's optional git hooks (ruff and pytest before each commit), active only after `pre-commit install`. It pins ruff 0.8.0 while the project uses 0.17.6, so update the pin before relying on it. | rarely |
 | `.github/workflows/ci.yml` | GitHub Actions: on every pull request and push to `main`, installs Python 3.14 and the locked packages, runs ruff (lint and format) and pytest, which includes running the notebooks. | rarely |
@@ -461,6 +489,7 @@ These are what the graph, the tests and the other notebooks import. All but four
 | `README.md` | The GitHub front page: what the project does, the four agents, setup, how to run it. | yes |
 | `BUILD_LOG.md` | This file: status, how it runs, what every file is for, and the change log. Update after every change. | yes |
 | `docs/decisions.md` | One line per decision: date, what was decided, why. | yes |
+| `docs/deployment.md` | The cloud demo: the two services, the environment variables, running both locally, and the Google Cloud steps (not run yet). | yes |
 | `docs/labeling.md` | How the team labels by hand: the snapshot's hand check, the live runs' label sheets (one per person, blind to the system), the manual Marketplace search for coverage, the allowed values, and how `score` uses them. | yes |
 | `eval/schema.py` | Pablo's list of the `results.csv` columns (accuracy, scam recall, policy violations, latency, tokens, cost, ...); the runner (notebook 08) writes these first, then a few of its own. | yes |
 
@@ -489,6 +518,18 @@ Not in git, so they don't appear on GitHub. Created as you work.
 ## Change log
 
 Newest first.
+
+### 2026-12-27 · The cloud demo: one chat per visitor, MCP tools, container
+
+**Why:** to put the assistant online as a demo, with the pricing and scam tools behind MCP.
+
+**What changed:**
+- Notebook 10: `make_handler` takes an optional `Sessions`, so each visitor gets their own board and chat by cookie; `/healthz` added; `/api/*` answers 401 without a session and the page 503 when the demo is full. The local page (`--ui`) works as before.
+- `cloud/`: the web app with the demo limits, sessions, Firestore memory, the MCP server and its client.
+- Notebooks 03 and 04: with `MCP_URL` set, landed costs, risk scores (first pass and the rescoring after reflection, each as one batch) and red-flag retrieval go through the MCP server. Without it nothing changes.
+- `Dockerfile`, `.dockerignore`, `docs/deployment.md`.
+- Dependencies: `mcp` (kept below 2: version 2 renamed the server API), `google-cloud-firestore`, `google-auth`.
+- Tests: `test_cloud_sessions.py` (6) and `test_cloud_mcp.py` (4).
 
 ### 2026-11-30 · The live evaluation by voice
 

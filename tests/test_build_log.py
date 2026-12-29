@@ -5,6 +5,7 @@ from src.config import ROOT
 PATTERNS = [
     "notebooks/*.ipynb",
     "src/**/*.py",
+    "cloud/*.py",
     "tests/*.py",
     "eval/*.py",
     "data/samples/*.json",
@@ -18,6 +19,9 @@ PATTERNS = [
     ".gitignore",
     "README.md",
     "docs/decisions.md",
+    "docs/deployment.md",
+    "Dockerfile",
+    ".dockerignore",
     ".github/workflows/*.yml",
     ".vscode/*.json",
     ".pre-commit-config.yaml",

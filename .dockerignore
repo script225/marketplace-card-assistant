@@ -1,0 +1,18 @@
+# Never in the image: secrets, local environments and caches, raw scrapes, saved chats
+.git
+.github
+.vscode
+.env
+.env.*
+!.env.example
+.venv
+.cache
+.ruff_cache
+.pytest_cache
+**/__pycache__
+*.sqlite
+*.db
+data/raw
+chats
+eval/results
+.DS_Store
