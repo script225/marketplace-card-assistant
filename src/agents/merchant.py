@@ -459,8 +459,24 @@ def make_evaluating_node(
     cfg = config or load_config()
     pool = data or load_data(cfg)
     model = llm or make_llm(cfg)
-    rag = index or (RedFlagIndex(pool.red_flags, cfg) if model.provider != "offline" else None)
+    import os
+
+    remote = bool(os.getenv("MCP_URL"))  # the cloud app: the tools run on the MCP server
+    if remote:
+        from cloud.tools_client import RemoteIndex, assess_all
+    local = RemoteIndex() if remote else None
+    if index is None and model.provider != "offline":
+        index = local or RedFlagIndex(pool.red_flags, cfg)
+    rag = index
     flags = {f.id: f for f in pool.red_flags}
+
+    def risks(items: list[CardListing], confirmed: dict | None = None) -> list:
+        """Risk results for a batch, over MCP when MCP_URL is set (one round trip), else
+        here. `confirmed`: listing id -> the red flags reflection confirmed for it."""
+        if remote:
+            return assess_all(items, confirmed)
+        return [assess(x, pool.prices, pool.red_flags, cfg, (confirmed or {}).get(x.listing_id))
+                for x in items]  # fmt: skip
 
     def evaluating_node(state: AgentState) -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -469,14 +485,18 @@ def make_evaluating_node(
         if not reflect:
             evaluated = [EvaluatedListing(listing=x) for x in candidates]
         else:
-            first = [(x, assess(x, pool.prices, pool.red_flags, cfg)) for x in candidates]
-            checks = check_flags(model, first, rag, flags)
+            first = list(zip(candidates, risks(candidates), strict=True))
+            checks = {k: v for k, v in (check_flags(model, first, rag, flags) or {}).items()
+                      if v is not None}  # fmt: skip
+            # the confirmed red flags replace the keyword matches, rescored in one batch
+            shows = {k: [flags[i] for i in c.shows] for k, c in checks.items()}
+            again = [x for x in candidates if x.listing_id in shows]
+            rescored = dict(zip([x.listing_id for x in again], risks(again, shows), strict=True))
             evaluated = []
             for listing, risk in first:
-                check = (checks or {}).get(listing.listing_id)
-                if check is not None:  # the confirmed red flags replace the keyword matches
-                    confirmed = [flags[i] for i in check.shows]
-                    risk = assess(listing, pool.prices, pool.red_flags, cfg, confirmed)
+                check = checks.get(listing.listing_id)
+                if check is not None:
+                    risk = rescored[listing.listing_id]
                 warning = None
                 if risk.decision != "ok":
                     warning = (check.reason if check and check.reason else None) or _sentence(
